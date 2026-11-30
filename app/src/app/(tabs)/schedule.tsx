@@ -10,7 +10,7 @@ import { addDays, formatHour, formatRange, nextDays, slotStartMs, today } from '
 import type { Booking } from '@/domain/types';
 import { DayStrip, useNow } from '@/features/shared';
 import { money, useDates, useT } from '@/i18n';
-import { Button, Card, Chip, ChipRow, Empty, Icon, Loading, Screen, Section, Tag, Txt } from '@/ui/kit';
+import { Button, Card, Chip, ChipRow, Empty, Hero, Icon, Loading, Screen, Section, Tag, Txt } from '@/ui/kit';
 
 export default function Schedule() {
   const t = useT();
@@ -75,9 +75,7 @@ export default function Schedule() {
 
   return (
     <Screen topInset>
-      <Txt v="title" accessibilityRole="header">
-        {venue.name}
-      </Txt>
+      <Hero title={venue.name} eyebrow={t('tab_schedule')} />
 
       {venues && venues.length > 1 ? (
         <ChipRow>
@@ -94,9 +92,8 @@ export default function Schedule() {
             .map((b) => (
               <Card key={b.id}>
                 <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id } })}>
-                  <Txt v="strong">
-                    {d.relative(b.date)} · {formatRange(b.startHour, b.hours)}
-                  </Txt>
+                  <Txt v="numeral">{formatRange(b.startHour, b.hours)}</Txt>
+                  <Txt v="strong">{d.relative(b.date)}</Txt>
                   <Txt tone="muted">
                     {b.pitchName} · {b.customerName} · {money(b.priceAmd)}
                   </Txt>
@@ -126,7 +123,7 @@ export default function Schedule() {
       ) : rows.length === 0 ? (
         <Empty icon="moon-outline" title={t('closed_day')} />
       ) : (
-        <View style={[styles.agenda, { backgroundColor: c.surface, borderColor: c.line }]}>
+        <View style={[styles.agenda, { backgroundColor: c.surface }]}>
           {rows.map((row, i) => {
             const past = slotStartMs(date, row.hour) <= now;
             const border = i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line } : null;
@@ -139,10 +136,10 @@ export default function Schedule() {
                   accessibilityRole="button"
                   onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id } })}
                   style={[styles.row, border, { minHeight: 56 * row.span }]}>
-                  <Txt v="strong" style={styles.time}>
+                  <Txt v="numeral" style={styles.time}>
                     {formatHour(row.hour)}
                   </Txt>
-                  <View style={[styles.entry, { backgroundColor: tone === 'good' ? c.primarySoft : tone === 'warn' ? c.warnSoft : c.sunken }]}>
+                  <View style={[styles.entry, { backgroundColor: tone === 'good' ? c.goodSoft : tone === 'warn' ? c.warnSoft : c.sunken }]}>
                     <View style={{ flex: 1 }}>
                       <Txt v="strong" numberOfLines={1}>
                         {b.source === 'block' ? b.note || t('source_block') : b.customerName || t('source_manual')}
@@ -170,13 +167,13 @@ export default function Schedule() {
                   router.push({ pathname: '/owner/manual', params: { venueId: venue.id, pitchId: pitch.id, date, hour: String(row.hour) } })
                 }
                 style={[styles.row, border, past && { opacity: 0.4 }]}>
-                <Txt v="strong" style={styles.time}>
+                <Txt v="numeral" style={styles.time}>
                   {formatHour(row.hour)}
                 </Txt>
                 <Txt tone="muted" style={{ flex: 1 }}>
                   {t('free')} · {money(priceAt(pitch, date, row.hour))}
                 </Txt>
-                {past ? null : <Icon name="add-circle-outline" tone="primary" size={24} />}
+                {past ? null : <Icon name="add-circle" tone="ink" size={26} />}
               </Pressable>
             );
           })}
@@ -213,8 +210,8 @@ function dayRows(open: number[], bookings: Booking[], date: string): Row[] {
 }
 
 const styles = StyleSheet.create({
-  agenda: { borderRadius: Radius.lg, borderWidth: 1, overflow: 'hidden' },
+  agenda: { borderRadius: Radius.lg, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.md, paddingVertical: Space.sm, minHeight: 56 },
-  time: { width: 52 },
+  time: { width: 58, fontSize: 20 },
   entry: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderRadius: Radius.sm, paddingHorizontal: Space.md, paddingVertical: Space.sm },
 });

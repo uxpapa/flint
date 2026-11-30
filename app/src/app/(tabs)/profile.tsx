@@ -5,7 +5,7 @@ import { Space } from '@/constants/theme';
 import { isDemo, queryClient, refreshAll, repo, useProfile } from '@/data';
 import { resetDemo } from '@/data/demo';
 import { LANGS, useApp } from '@/i18n';
-import { Button, Card, Chip, Notice, Screen, Section, ToggleRow, Txt } from '@/ui/kit';
+import { Button, Card, Chip, Hero, Notice, Screen, Section, ToggleRow, Txt } from '@/ui/kit';
 
 export default function ProfileScreen() {
   const { t, lang, setLang, mode, setMode } = useApp();
@@ -33,26 +33,14 @@ export default function ProfileScreen() {
 
   return (
     <Screen topInset>
-      <Txt v="title" accessibilityRole="header">
-        {t('tab_profile')}
-      </Txt>
+      <Hero title={profile?.fullName || t('tab_profile')} eyebrow={profile?.phone} />
 
-      <Card>
-        {profile ? (
-          <View style={{ gap: 2 }}>
-            <Txt v="heading">{profile.fullName || t('guest')}</Txt>
-            <Txt tone="muted">{profile.phone}</Txt>
-          </View>
-        ) : (
-          <>
-            <View style={{ gap: 2 }}>
-              <Txt v="heading">{t('guest')}</Txt>
-              <Txt tone="muted">{t('guest_text')}</Txt>
-            </View>
-            <Button testID="profile-sign-in" title={t('sign_in')} onPress={() => router.push('/sign-in')} />
-          </>
-        )}
-      </Card>
+      {profile ? null : (
+        <Card>
+          <Txt tone="muted">{t('guest_text')}</Txt>
+          <Button testID="profile-sign-in" title={t('sign_in')} onPress={() => router.push('/sign-in')} />
+        </Card>
+      )}
 
       <Card>
         <ToggleRow label={t('mode_title')} hint={t('mode_hint')} value={mode === 'owner'} onChange={switchMode} />

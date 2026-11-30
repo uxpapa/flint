@@ -1,16 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Space } from '@/constants/theme';
+import { Brand, Display, Radius, Space } from '@/constants/theme';
 import { isDemo, repo } from '@/data';
 import { currentHour, formatHour, nextDays, today } from '@/domain/time';
 import { DISTRICTS, type Cover, type District, type PitchFormat, type VenueFilter, type VenueSummary } from '@/domain/types';
 import { DayStrip } from '@/features/shared';
 import { money, useDistrict, useT } from '@/i18n';
 import type { Key } from '@/i18n/en';
-import { Button, Card, Chip, ChipRow, Empty, Field, Icon, Loading, Screen, Tag, Txt } from '@/ui/kit';
+import { PitchCover } from '@/ui/art';
+import { Button, Chip, ChipRow, Empty, Field, Hero, Loading, PressableScale, Rise, Screen, Tag, Txt } from '@/ui/kit';
 
 const FORMATS: PitchFormat[] = ['5x5', '6x6', '7x7', '8x8', '11x11'];
 const COVERS: Cover[] = ['indoor', 'covered', 'outdoor'];
@@ -50,15 +51,11 @@ export default function Explore() {
 
   return (
     <Screen topInset>
-      <View style={{ gap: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm }}>
-          <Txt v="title" accessibilityRole="header">
-            {t('explore_title')}
-          </Txt>
-          {isDemo ? <Tag label={t('demo_badge')} tone="warn" /> : null}
-        </View>
-        <Txt tone="muted">{t('explore_sub')}</Txt>
-      </View>
+      <Hero
+        eyebrow={t('explore_sub')}
+        title={t('explore_title')}
+        right={isDemo ? <Tag label={t('demo_badge')} tone="warn" /> : undefined}
+      />
 
       <Field
         label={t('search_placeholder')}
@@ -151,12 +148,14 @@ export default function Explore() {
           action={filtered ? <Button kind="secondary" title={t('clear_filters')} onPress={clear} /> : undefined}
         />
       ) : (
-        <View style={{ gap: Space.md }}>
+        <View style={{ gap: Space.lg }}>
           <Txt v="label" tone="muted">
             {t('results_n', { n: data?.length ?? 0 })}
           </Txt>
-          {data?.map((r) => (
-            <VenueCard key={r.venue.id} r={r} date={date} hour={date ? hour : null} />
+          {data?.map((r, i) => (
+            <Rise key={r.venue.id} index={i}>
+              <VenueCard r={r} date={date} hour={date ? hour : null} />
+            </Rise>
           ))}
         </View>
       )}
@@ -177,40 +176,77 @@ function VenueCard({ r, date, hour }: { r: VenueSummary; date: string | null; ho
   const free = r.freeHours ?? [];
   const shown = hour != null ? [] : free.filter((h) => h >= 17).concat(free.filter((h) => h < 17)).slice(0, 5);
 
+  const goTo = (h: number | null) =>
+    router.push({
+      pathname: '/venue/[id]',
+      params: { id: venue.id, ...(date ? { date } : {}), ...(h != null ? { hour: String(h) } : {}) },
+    });
+
   return (
-    <Card
-      label={`${venue.name}, ${districtLabel(venue.district)}, ${price}`}
-      onPress={() =>
-        router.push({
-          pathname: '/venue/[id]',
-          params: { id: venue.id, ...(date ? { date } : {}), ...(hour != null ? { hour: String(hour) } : {}) },
-        })
-      }>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Space.md }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt v="heading">{venue.name}</Txt>
-          <Txt v="small" tone="muted">
-            {districtLabel(venue.district)} · {venue.address}
-          </Txt>
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`${venue.name}, ${districtLabel(venue.district)}, ${price}`}
+      onPress={() => goTo(hour)}
+      style={{ gap: Space.md }}>
+      <PitchCover seed={venue.id}>
+        <View style={styles.coverTop}>
+          <CoverTag label={formats} />
+          <CoverTag label={covers} />
+          {venue.autoConfirm ? <CoverTag label={t('instant')} icon solid /> : null}
         </View>
-        <Icon name="chevron-forward" tone="muted" />
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm, alignItems: 'center' }}>
-        <Tag label={formats} />
-        <Tag label={covers} />
-        {venue.autoConfirm ? <Tag label={t('instant')} tone="good" /> : null}
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm }}>
-        <Txt v="strong">{price}</Txt>
-        {hour != null ? (
-          <Tag label={`${t('free_at')} ${formatHour(hour)}`} tone="good" />
-        ) : shown.length ? (
-          <Txt v="small" tone="primary" numberOfLines={1} style={{ flexShrink: 1 }}>
-            {t('free_at')}: {shown.sort((a, b) => a - b).map(formatHour).join(' ')}
-            {free.length > shown.length ? ` ${t('more_n', { n: free.length - shown.length })}` : ''}
+        <View style={styles.coverBottom}>
+          <Text style={styles.coverName} numberOfLines={2}>
+            {venue.name}
+          </Text>
+        </View>
+      </PitchCover>
+      <View style={{ gap: 2 }}>
+        <Txt v="small" tone="muted" numberOfLines={1}>
+          {districtLabel(venue.district)} · {venue.address}
+        </Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: Space.md }}>
+          <Txt v="numeral" style={{ fontSize: 22 }}>
+            {price}
           </Txt>
-        ) : null}
+          {hour != null ? (
+            <Txt v="small" tone="good" style={{ fontWeight: '700' }}>
+              {t('free_at')} {formatHour(hour)}
+            </Txt>
+          ) : shown.length ? (
+            <Txt v="small" tone="good" numberOfLines={1} style={{ fontWeight: '700', flexShrink: 1 }}>
+              {shown.sort((a, b) => a - b).map(formatHour).join('  ')}
+              {free.length > shown.length ? `  ${t('more_n', { n: free.length - shown.length })}` : ''}
+            </Txt>
+          ) : null}
+        </View>
       </View>
-    </Card>
+    </PressableScale>
   );
 }
+
+function CoverTag({ label, solid, icon }: { label: string; solid?: boolean; icon?: boolean }) {
+  return (
+    <View style={[styles.coverTag, solid && { backgroundColor: Brand.volt }]}>
+      <Text style={[styles.coverTagText, solid && { color: Brand.ink }]}>
+        {icon ? '⚡ ' : ''}
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  coverTop: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: Space.md },
+  coverBottom: { position: 'absolute', left: Space.lg, right: Space.lg, bottom: Space.md },
+  coverName: {
+    fontFamily: Display.black,
+    fontSize: 34,
+    lineHeight: 34,
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+    color: '#FFFFFF',
+    transform: [{ skewX: '-7deg' }],
+  },
+  coverTag: { backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  coverTagText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase' },
+});

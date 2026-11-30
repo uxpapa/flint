@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "installCommand": "cd app && npm ci",
+  "buildCommand": "cd app && npx expo export --platform web",
+  "outputDirectory": "app/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

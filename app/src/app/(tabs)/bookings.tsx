@@ -9,7 +9,7 @@ import { isUpcoming } from '@/domain/engine';
 import { slotStartMs } from '@/domain/time';
 import { BookingCard, useNow } from '@/features/shared';
 import { useT } from '@/i18n';
-import { Button, Empty, Loading, Screen, Segmented, Txt } from '@/ui/kit';
+import { Button, Empty, Hero, Loading, Rise, Screen, Segmented } from '@/ui/kit';
 
 export default function MyBookings() {
   const t = useT();
@@ -31,9 +31,7 @@ export default function MyBookings() {
 
   return (
     <Screen topInset>
-      <Txt v="title" accessibilityRole="header">
-        {t('tab_bookings')}
-      </Txt>
+      <Hero title={t('tab_bookings')} />
       {profileLoading ? (
         <Loading />
       ) : !profile ? (
@@ -63,8 +61,10 @@ export default function MyBookings() {
             />
           ) : (
             <View style={{ gap: Space.md }}>
-              {list.map((b) => (
-                <BookingCard key={b.id} booking={b} onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id } })} />
+              {list.map((b, i) => (
+                <Rise key={b.id} index={i}>
+                  <BookingCard booking={b} onPress={() => router.push({ pathname: '/booking/[id]', params: { id: b.id } })} />
+                </Rise>
               ))}
             </View>
           )}

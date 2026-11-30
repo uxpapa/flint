@@ -2,9 +2,9 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Radius, Space, usePalette } from '@/constants/theme';
+import { Display, Radius, Space, usePalette } from '@/constants/theme';
 import { repo, useProfile } from '@/data';
 import { maxDuration, totalPrice } from '@/domain/engine';
 import { formatHour, formatRange, nextDays, today } from '@/domain/time';
@@ -12,7 +12,8 @@ import type { Pitch, Slot } from '@/domain/types';
 import { callPhone, DayStrip, openMaps, usePitchLabel } from '@/features/shared';
 import { money, useDates, useDistrict, useT } from '@/i18n';
 import type { Key } from '@/i18n/en';
-import { Button, Card, Chip, Empty, Icon, Line, Loading, Notice, Screen, Section, Tag, Txt } from '@/ui/kit';
+import { PitchCover } from '@/ui/art';
+import { Button, Card, Chip, Empty, Icon, Loading, Notice, Screen, Section, Tag, Txt } from '@/ui/kit';
 
 export default function VenueScreen() {
   const params = useLocalSearchParams<{ id: string; date?: string; hour?: string }>();
@@ -80,31 +81,35 @@ export default function VenueScreen() {
     pitch && selStart != null ? (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.md }}>
         <View style={{ flex: 1 }}>
-          <Txt v="strong">{money(total)}</Txt>
+          <Txt v="numeral">{money(total)}</Txt>
           <Txt v="small" tone="muted" numberOfLines={1}>
             {d.relative(date)} · {formatRange(selStart, selHours)}
           </Txt>
         </View>
-        <Button testID="book" title={t('book')} onPress={proceed} style={{ minWidth: 140 }} />
+        <Button testID="book" title={t('book')} onPress={proceed} style={{ minWidth: 150 }} />
       </View>
     ) : undefined;
 
   return (
     <Screen footer={footer}>
       <Stack.Screen options={{ title: venue.name }} />
-      <View style={{ gap: Space.sm }}>
-        <Txt v="title" accessibilityRole="header">
-          {venue.name}
-        </Txt>
-        <Line icon="location-outline">
-          <Txt tone="muted">
+      <PitchCover seed={venue.id} height={210}>
+        <View style={{ position: 'absolute', left: Space.lg, right: Space.lg, bottom: Space.lg, gap: 6 }}>
+          <Text accessibilityRole="header" style={styles.coverName}>
+            {venue.name}
+          </Text>
+          <Text style={styles.coverMeta} numberOfLines={2}>
             {district(venue.district)} · {venue.address}
-          </Txt>
-        </Line>
-        <Line icon={venue.autoConfirm ? 'flash-outline' : 'time-outline'}>
-          <Txt tone="muted">{t(venue.autoConfirm ? 'instant' : 'by_request')}</Txt>
-        </Line>
-        <View style={{ flexDirection: 'row', gap: Space.sm, marginTop: Space.xs }}>
+          </Text>
+        </View>
+      </PitchCover>
+      <View style={{ gap: Space.md }}>
+        <Tag
+          label={t(venue.autoConfirm ? 'instant' : 'by_request')}
+          tone={venue.autoConfirm ? 'solid' : 'muted'}
+          icon={venue.autoConfirm ? 'flash' : 'time-outline'}
+        />
+        <View style={{ flexDirection: 'row', gap: Space.sm }}>
           <Button kind="secondary" icon="map-outline" title={t('map')} onPress={() => openMaps(venue)} style={{ flex: 1 }} />
           <Button kind="secondary" icon="call-outline" title={t('call')} onPress={() => callPhone(venue.phone)} style={{ flex: 1 }} />
         </View>
@@ -220,7 +225,7 @@ function PitchOption({ title, sub, selected, onPress }: { title: string; sub: st
       onPress={onPress}
       style={[
         styles.pitch,
-        { backgroundColor: c.surface, borderColor: selected ? c.primary : c.line, borderWidth: selected ? 2 : 1 },
+        { backgroundColor: c.surface, borderColor: selected ? c.ink : 'transparent', borderWidth: 2 },
       ]}>
       <View style={{ flex: 1 }}>
         <Txt v="strong">{title}</Txt>
@@ -228,7 +233,7 @@ function PitchOption({ title, sub, selected, onPress }: { title: string; sub: st
           {sub}
         </Txt>
       </View>
-      <Icon name={selected ? 'radio-button-on' : 'radio-button-off'} tone={selected ? 'primary' : 'muted'} />
+      <Icon name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={24} tone={selected ? 'ink' : 'muted'} />
     </Pressable>
   );
 }
@@ -238,8 +243,8 @@ function SlotCell({ slot, selected, onPress }: { slot: Slot; selected: boolean; 
   const t = useT();
   const free = slot.state === 'free';
   const mine = slot.state === 'mine';
-  const bg = selected ? c.primary : free ? c.surface : mine ? c.primarySoft : c.sunken;
-  const fg = selected ? 'primaryInk' : free ? 'ink' : mine ? 'primary' : 'muted';
+  const bg = selected ? c.primary : free ? c.surface : mine ? c.goodSoft : 'transparent';
+  const fg = selected ? 'primaryInk' : free ? 'ink' : mine ? 'good' : 'muted';
   const label = `${formatHour(slot.hour)}, ${free ? money(slot.priceAmd) : t(mine ? 'legend_mine' : 'legend_taken')}`;
   return (
     <Pressable
@@ -249,11 +254,15 @@ function SlotCell({ slot, selected, onPress }: { slot: Slot; selected: boolean; 
       accessibilityState={{ disabled: !free, selected }}
       disabled={!free}
       onPress={onPress}
-      style={[styles.slot, { backgroundColor: bg, borderColor: selected ? c.primary : free ? c.line : 'transparent' }]}>
-      <Txt v="strong" tone={fg} style={!free && !mine ? { textDecorationLine: 'line-through' } : undefined}>
+      style={[
+        styles.slot,
+        { backgroundColor: bg, borderColor: free || selected || mine ? 'transparent' : c.line },
+        !free && !mine && { opacity: 0.55 },
+      ]}>
+      <Txt v="numeral" tone={fg} style={!free && !mine ? { textDecorationLine: 'line-through' } : undefined}>
         {formatHour(slot.hour)}
       </Txt>
-      <Txt v="small" tone={selected ? 'primaryInk' : 'muted'}>
+      <Txt v="small" tone={selected ? 'primaryInk' : 'muted'} style={{ fontSize: 12, fontWeight: '600' }}>
         {free ? money(slot.priceAmd) : slot.state === 'past' ? '—' : t(mine ? 'legend_mine' : 'legend_taken')}
       </Txt>
     </Pressable>
@@ -273,20 +282,30 @@ function Legend() {
   );
   return (
     <View style={{ flexDirection: 'row', gap: Space.md }}>
-      {dot(c.surface, c.line, t('legend_free'))}
-      {dot(c.sunken, c.sunken, t('legend_taken'))}
+      {dot(c.surface, c.surface, t('legend_free'))}
+      {dot('transparent', c.line, t('legend_taken'))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  coverName: {
+    fontFamily: Display.black,
+    fontSize: 44,
+    lineHeight: 44,
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+    color: '#FFFFFF',
+    transform: [{ skewX: '-7deg' }],
+  },
+  coverMeta: { color: 'rgba(255,255,255,0.82)', fontSize: 14, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   slot: {
     flexBasis: '30%',
     flexGrow: 1,
-    minHeight: 60,
+    minHeight: 68,
     borderRadius: Radius.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,

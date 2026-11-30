@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { Platform, Share, StyleSheet, Text, View } from 'react-native';
 
-import { Space } from '@/constants/theme';
+import { Brand, Display, Space } from '@/constants/theme';
 import { refreshAll, repo, useProfile } from '@/data';
 import { CANCEL_CUTOFF_HOURS, canPlayerCancel, holdsSlot, isUpcoming, sharePerPlayer } from '@/domain/engine';
 import { formatRange } from '@/domain/time';
 import { callPhone, openMaps, StatusTag, useNow } from '@/features/shared';
 import { errorKey, money, useDates, useT } from '@/i18n';
 import type { Key } from '@/i18n/en';
+import { PitchCover } from '@/ui/art';
 import { Button, Card, Empty, Line, Loading, Notice, Screen, Section, Stepper, Tag, Txt } from '@/ui/kit';
 
 export default function BookingScreen() {
@@ -96,17 +97,20 @@ export default function BookingScreen() {
         <Notice tone="warn" text={t('series_skipped', { dates: skipped.split(',').map(d.short).join(', ') })} />
       ) : null}
 
+      <PitchCover seed={b.venueId} height={200} style={{ opacity: live ? 1 : 0.55 }}>
+        <View style={ticket.body} accessibilityLabel={when}>
+          <Text style={ticket.eyebrow}>{d.relative(b.date)}</Text>
+          <Text style={ticket.time}>{formatRange(b.startHour, b.hours)}</Text>
+          <Text style={ticket.venue} numberOfLines={1}>
+            {b.venueName} · {b.pitchName}
+          </Text>
+        </View>
+      </PitchCover>
       <Card>
         <View style={{ flexDirection: 'row', gap: Space.sm, flexWrap: 'wrap' }}>
           <StatusTag status={b.status} />
-          {b.seriesId ? <Tag label={t('weekly_series')} tone="info" /> : null}
+          {b.seriesId ? <Tag label={t('weekly_series')} tone="info" icon="repeat" /> : null}
           {asOwner ? <Tag label={t(`source_${b.source}` as Key)} /> : null}
-        </View>
-        <View style={{ gap: 2 }}>
-          <Txt v="heading">{when}</Txt>
-          <Txt tone="muted">
-            {b.venueName} · {b.pitchName}
-          </Txt>
         </View>
         {!asOwner ? (
           <Line icon="location-outline">
@@ -160,7 +164,7 @@ export default function BookingScreen() {
               <Stepper label={t('players')} value={players} onChange={setPlayers} min={2} max={30} />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Space.sm }}>
-              <Txt v="title" testID="each">
+              <Txt v="display" testID="each">
                 {money(each)}
               </Txt>
               <Txt tone="muted">{t('each')}</Txt>
@@ -228,3 +232,10 @@ export default function BookingScreen() {
     </Screen>
   );
 }
+
+const ticket = StyleSheet.create({
+  body: { position: 'absolute', left: Space.lg, right: Space.lg, bottom: Space.lg, gap: 4 },
+  eyebrow: { color: Brand.volt, fontSize: 12, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
+  time: { fontFamily: Display.black, fontSize: 52, lineHeight: 52, color: '#FFFFFF', letterSpacing: 0.4, transform: [{ skewX: '-7deg' }] },
+  venue: { color: 'rgba(255,255,255,0.85)', fontSize: 15, fontWeight: '600' },
+});

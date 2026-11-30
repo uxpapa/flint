@@ -22,7 +22,7 @@ export default function TabsLayout() {
 
   const icon = (name: IconName) =>
     function TabIcon({ focused }: { focused: boolean }) {
-      return <Icon name={name} size={24} tone={focused ? 'primary' : 'muted'} />;
+      return <Icon name={name} size={24} tone={focused ? 'ink' : 'muted'} />;
     };
   // A tab with href null stays routable but is not shown in the bar.
   const show = (visible: boolean) => (visible ? {} : { href: null });
@@ -31,39 +31,40 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: c.primary,
+        tabBarActiveTintColor: c.ink,
         tabBarInactiveTintColor: c.muted,
         tabBarStyle: {
-          backgroundColor: c.surface,
+          backgroundColor: c.bg,
           borderTopColor: c.line,
           height: 72 + insets.bottom,
           paddingTop: 6,
           paddingBottom: 6 + insets.bottom,
         },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase' },
+        tabBarBadgeStyle: { backgroundColor: c.primary, color: c.primaryInk, fontWeight: '800' },
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: t('tab_explore'), tabBarIcon: icon('football-outline'), ...show(!owner) }}
+        options={{ title: t('tab_explore'), tabBarIcon: icon('football'), ...show(!owner) }}
       />
       <Tabs.Screen
         name="bookings"
-        options={{ title: t('tab_bookings'), tabBarIcon: icon('calendar-outline'), ...show(!owner) }}
+        options={{ title: t('tab_bookings'), tabBarIcon: icon('calendar'), ...show(!owner) }}
       />
       <Tabs.Screen
         name="schedule"
         options={{
           title: t('tab_schedule'),
-          tabBarIcon: icon('calendar-outline'),
+          tabBarIcon: icon('calendar'),
           tabBarBadge: owner && requests?.length ? requests.length : undefined,
           ...show(owner),
         }}
       />
       <Tabs.Screen
         name="venue"
-        options={{ title: t('tab_venue'), tabBarIcon: icon('business-outline'), ...show(owner) }}
+        options={{ title: t('tab_venue'), tabBarIcon: icon('business'), ...show(owner) }}
       />
-      <Tabs.Screen name="profile" options={{ title: t('tab_profile'), tabBarIcon: icon('person-outline') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tab_profile'), tabBarIcon: icon('person') }} />
     </Tabs>
   );
 }

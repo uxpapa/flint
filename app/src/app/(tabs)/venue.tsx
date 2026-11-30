@@ -2,17 +2,18 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { Space } from '@/constants/theme';
+import { Space, usePalette } from '@/constants/theme';
 import { isDemo, refreshAll, repo, useProfile } from '@/data';
 import { adoptSampleVenue } from '@/data/demo';
 import { usePitchLabel } from '@/features/shared';
 import { money, useDistrict, useT } from '@/i18n';
-import { Button, Card, Empty, Icon, Loading, Screen, Tag, Txt } from '@/ui/kit';
+import { Button, Card, Empty, Hero, Icon, Loading, Screen, Tag, Txt } from '@/ui/kit';
 
 export default function MyVenue() {
   const t = useT();
   const district = useDistrict();
   const pitchLabel = usePitchLabel();
+  const c = usePalette();
   const { data: profile } = useProfile();
   const { data: venues, isLoading } = useQuery({
     queryKey: ['my-venues', profile?.id],
@@ -53,9 +54,7 @@ export default function MyVenue() {
 
   return (
     <Screen topInset>
-      <Txt v="title" accessibilityRole="header">
-        {t('tab_venue')}
-      </Txt>
+      <Hero title={t('tab_venue')} />
       {venues.map((v) => (
         <Card key={v.id}>
           <View style={{ flexDirection: 'row', gap: Space.md, alignItems: 'flex-start' }}>
@@ -81,7 +80,7 @@ export default function MyVenue() {
                 key={p.id}
                 label={`${p.name}, ${t('edit')}`}
                 onPress={() => router.push({ pathname: '/owner/pitch-form', params: { venueId: v.id, id: p.id } })}
-                style={{ padding: Space.md }}>
+                style={{ padding: Space.md, backgroundColor: c.sunken }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: Space.sm }}>
                   <View style={{ flex: 1, gap: 2 }}>
                     <Txt v="strong">{p.name}</Txt>

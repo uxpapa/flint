@@ -1,61 +1,65 @@
 import '@/global.css';
 
-import { Platform, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
 
-const light = {
-  bg: '#F5F7F3',
-  surface: '#FFFFFF',
-  sunken: '#ECEFEA',
-  ink: '#101613',
-  muted: '#5A675F',
-  line: '#DDE3DC',
-  primary: '#0B7A43',
-  primaryInk: '#FFFFFF',
-  primarySoft: '#E1F3E8',
-  accent: '#C6F432',
-  accentInk: '#1B2A07',
-  danger: '#B93226',
-  dangerSoft: '#FBE9E6',
-  warn: '#8A5200',
-  warnSoft: '#FFF1D6',
-  info: '#1F5FBF',
-  infoSoft: '#E5EEFB',
+/** Volt: the one loud colour. Always paired with near-black ink. */
+export const Brand = { volt: '#D7FF3E', ink: '#0A0A0A' } as const;
+
+const dark = {
+  bg: '#0A0A0A',
+  surface: '#161616',
+  sunken: '#222222',
+  ink: '#FFFFFF',
+  muted: '#9C9C9C',
+  line: '#2C2C2C',
+  /** Fill of the main action and the selected state. */
+  primary: Brand.volt as string,
+  primaryInk: Brand.ink as string,
+  good: Brand.volt as string,
+  goodSoft: '#232D07',
+  danger: '#FF6B5E',
+  dangerSoft: '#34140F',
+  warn: '#FFB84D',
+  warnSoft: '#33240A',
+  info: '#8FB8FF',
+  infoSoft: '#12223D',
 };
 
-const dark: typeof light = {
-  bg: '#0B100D',
-  surface: '#151C18',
-  sunken: '#1D2621',
-  ink: '#EEF3EF',
-  muted: '#9BA9A1',
-  line: '#27322C',
-  primary: '#3CC47E',
-  primaryInk: '#052413',
-  primarySoft: '#12301F',
-  accent: '#C6F432',
-  accentInk: '#1B2A07',
-  danger: '#FF8377',
-  dangerSoft: '#3A1714',
-  warn: '#F2B450',
-  warnSoft: '#372809',
-  info: '#8DB8FF',
-  infoSoft: '#14243F',
+const light: typeof dark = {
+  bg: '#FFFFFF',
+  surface: '#F4F4F4',
+  sunken: '#E8E8E8',
+  ink: '#0A0A0A',
+  muted: '#666666',
+  line: '#DCDCDC',
+  primary: '#0A0A0A',
+  primaryInk: '#FFFFFF',
+  good: '#0B6B3A',
+  goodSoft: '#E2F4E8',
+  danger: '#B3261E',
+  dangerSoft: '#FCE9E7',
+  warn: '#8A4B00',
+  warnSoft: '#FFF0D9',
+  info: '#1D55B5',
+  infoSoft: '#E6EEFB',
 };
 
 export const Colors = { light, dark };
-export type Palette = typeof light;
+export type Palette = typeof dark;
 
 export function usePalette(): Palette {
   return useColorScheme() === 'dark' ? dark : light;
 }
 
-export const Space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const Radius = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
+export const Space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 36 } as const;
+export const Radius = { sm: 10, md: 14, lg: 22, pill: 999 } as const;
 /** Minimum touch target, per WCAG 2.5.8 / platform guidelines. */
 export const Touch = 44;
 export const MaxWidth = 560;
 
-export const Font = Platform.select({
-  web: 'var(--font-display)',
-  default: undefined,
-});
+/** Extra-condensed display face covering Armenian, Cyrillic and Latin. Loaded in the root layout. */
+export const Display = { black: 'DashtDisplay-Black', bold: 'DashtDisplay-Bold' } as const;
+export const DisplayFonts = {
+  [Display.black]: require('../../assets/fonts/DashtDisplay-Black.ttf'),
+  [Display.bold]: require('../../assets/fonts/DashtDisplay-Bold.ttf'),
+};
