@@ -101,9 +101,16 @@ try {
     await page.getByText('Upcoming · 3').waitFor();
   });
 
-  await step('the taken slot shows as mine / cannot be double booked', async () => {
+  await step('request a pitch at a venue that confirms by hand', async () => {
     await tab('Pitches').click();
-    await page.getByText('Find a pitch').waitFor();
+    await page.getByRole('button', { name: /^Arabkir Fives/ }).click();
+    await tid('book').click();
+    await page.getByText('Venue confirms each request').last().waitFor();
+    await tid('confirm').click();
+    await page.getByText('Request sent').waitFor();
+    await page.getByText('Waiting for the venue').last().waitFor();
+    await shot('booking-pending');
+    await page.goBack();
   });
 
   await step('switch to owner mode with a sample venue', async () => {
@@ -111,6 +118,13 @@ try {
     await page.getByRole('switch').click();
     await tab('My venue').click();
     await tid('try-sample').click();
+    await page.getByText('Requests · 1').waitFor();
+    await shot('owner-requests');
+  });
+
+  await step('owner confirms the request', async () => {
+    await page.locator('[data-testid^="accept-"]').click();
+    await page.getByText('Requests · 1').waitFor({ state: 'detached' });
     await page.locator('[data-testid^="free-"]').first().waitFor();
     await shot('owner-calendar');
   });
@@ -140,9 +154,15 @@ try {
     await page.getByRole('button', { name: 'New cage, Edit' }).waitFor();
   });
 
-  await step('Armenian and Russian render', async () => {
+  await step('player sees the request confirmed', async () => {
     await tab('Profile').click();
     await page.getByRole('switch').click();
+    await page.getByRole('tab', { name: 'My games' }).click();
+    await page.getByRole('button', { name: /^Arabkir Fives/ }).getByText('Confirmed').waitFor();
+    await shot('my-games-confirmed');
+  });
+
+  await step('Armenian and Russian render', async () => {
     await tab('Profile').click();
     await tid('lang-hy').click();
     await tab('Դաշտեր').click();

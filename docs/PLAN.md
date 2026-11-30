@@ -54,7 +54,7 @@ The app runs in **demo mode** when no Supabase keys are configured: same screens
 | 6 | Player flow | Explore + filters → venue → slots → sign-in → confirm → my bookings → share/split → cancel |
 | 7 | Owner flow | Become owner → venue → pitches → hours/prices → day calendar → requests → manual booking/block |
 | 8 | Supabase adapter | Same contract against the real backend |
-| 9 | Verification | Typecheck, lint, unit tests, SQL tests, click-through of both flows in the web build with screenshots |
+| 9 | Verification | Typecheck, lint, unit tests, SQL tests, adapter contract test, click-through of both flows in the web build with screenshots |
 | 10 | Handover | README: run on your phone, connect Supabase, what is and is not verified, next steps |
 
 ## What you need to do afterwards (cannot be done from here)

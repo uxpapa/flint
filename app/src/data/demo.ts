@@ -367,7 +367,13 @@ export const demoRepository = Object.fromEntries(
 export async function adoptSampleVenue(): Promise<void> {
   const s = await load();
   const me = requireProfile(s);
-  const v = s.venues.find((x) => x.ownerId !== me.id);
+  // Prefer a venue where this user has an open request, so the round trip
+  // "book as a player → confirm as the owner" can be shown with one phone.
+  const requested = s.bookings.find((x) => x.userId === me.id && x.status === 'pending')?.venueId;
+  const v =
+    s.venues.find((x) => x.id === requested) ??
+    s.venues.find((x) => x.ownerId !== me.id && !x.autoConfirm) ??
+    s.venues.find((x) => x.ownerId !== me.id);
   if (v) v.ownerId = me.id;
   await save();
 }

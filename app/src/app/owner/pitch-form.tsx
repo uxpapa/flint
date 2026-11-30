@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { Space } from '@/constants/theme';
@@ -19,6 +19,15 @@ const DEFAULT_HOURS: DayHours = { open: 9, close: 24 };
 const MAX_CLOSE = 28;
 
 type Rule = Omit<PriceRule, 'priceAmd'> & { price: string };
+
+function StepRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm }}>
+      <Txt tone="muted">{label}</Txt>
+      {children}
+    </View>
+  );
+}
 
 export default function PitchFormScreen() {
   const { venueId, id } = useLocalSearchParams<{ venueId: string; id?: string }>();
@@ -121,10 +130,14 @@ function PitchForm({ venueId, existing }: { venueId: string; existing?: Pitch })
             <View key={i} style={{ gap: Space.sm }}>
               <ToggleRow label={days[i]} hint={h ? undefined : t('closed')} value={!!h} onChange={(on) => setDay(i, on ? { ...DEFAULT_HOURS } : null)} />
               {h ? (
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Space.sm }}>
-                  <Stepper label={`${days[i]} ↑`} value={h.open} min={0} max={h.close - 1} format={formatHour} onChange={(v) => setDay(i, { ...h, open: v })} />
-                  <Stepper label={`${days[i]} ↓`} value={h.close} min={h.open + 1} max={MAX_CLOSE} format={formatHour} onChange={(v) => setDay(i, { ...h, close: v })} />
-                </View>
+                <>
+                  <StepRow label={t('opens')}>
+                    <Stepper label={`${days[i]}, ${t('opens')}`} value={h.open} min={0} max={Math.min(h.close - 1, 23)} format={formatHour} onChange={(v) => setDay(i, { ...h, open: v })} />
+                  </StepRow>
+                  <StepRow label={t('closes')}>
+                    <Stepper label={`${days[i]}, ${t('closes')}`} value={h.close} min={h.open + 1} max={MAX_CLOSE} format={formatHour} onChange={(v) => setDay(i, { ...h, close: v })} />
+                  </StepRow>
+                </>
               ) : null}
             </View>
           ))}
@@ -151,10 +164,12 @@ function PitchForm({ venueId, existing }: { venueId: string; existing?: Pitch })
                 );
               })}
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: Space.sm }}>
-              <Stepper label="from" value={r.fromHour} min={0} max={r.toHour - 1} format={formatHour} onChange={(v) => setRule(i, { fromHour: v })} />
-              <Stepper label="to" value={r.toHour} min={r.fromHour + 1} max={MAX_CLOSE} format={formatHour} onChange={(v) => setRule(i, { toHour: v })} />
-            </View>
+            <StepRow label={t('start')}>
+              <Stepper label={t('start')} value={r.fromHour} min={0} max={r.toHour - 1} format={formatHour} onChange={(v) => setRule(i, { fromHour: v })} />
+            </StepRow>
+            <StepRow label={t('until')}>
+              <Stepper label={t('until')} value={r.toHour} min={r.fromHour + 1} max={MAX_CLOSE} format={formatHour} onChange={(v) => setRule(i, { toHour: v })} />
+            </StepRow>
             <Field
               label={t('base_price')}
               value={r.price}

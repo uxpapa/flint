@@ -119,7 +119,7 @@ export default function ManualEntry() {
           <Field label={t('phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
         </>
       ) : null}
-      <Field label={kind === 'block' ? t('reason') : t('note')} value={note} onChangeText={setNote} maxLength={200} />
+      <Field label={kind === 'block' ? t('reason') : t('note_plain')} value={note} onChangeText={setNote} maxLength={200} />
     </Screen>
   );
 }

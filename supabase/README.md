@@ -72,3 +72,16 @@ first failure raises and stops the run with a non-zero exit code.
 - **Phones:** `profiles` is readable only by its owner. A venue owner sees a
   customer's phone solely through `bookings.customer_phone` of their own venue.
 - Internal helpers live in schema `private`, which the API does not expose.
+
+## Contract test with the app
+
+`tests/live.sh` starts a throwaway Postgres plus PostgREST (the REST layer Supabase itself runs), applies the
+migration and seed, and runs the app's Supabase adapter through a full owner and player journey
+(`app/src/data/supabase.live.test.ts`). It needs a PostgREST binary
+(https://github.com/PostgREST/postgrest/releases):
+
+```bash
+POSTGREST_BIN=/path/to/postgrest supabase/tests/live.sh
+```
+
+It does not cover Supabase Auth (SMS codes) — users are impersonated with locally signed tokens.

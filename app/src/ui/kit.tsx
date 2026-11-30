@@ -346,6 +346,8 @@ export function ToggleRow({
         value={value}
         onValueChange={onChange}
         trackColor={{ true: c.primary, false: c.line }}
+        thumbColor="#FFFFFF"
+        {...({ activeThumbColor: '#FFFFFF' } as object)}
       />
     </View>
   );
